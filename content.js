@@ -1034,5 +1034,29 @@
         return false;
     });
 
+    // Non-invasive quiz landing notification; starting and answering remain user-controlled.
+    let quizNoticeShown = false;
+    function detectQuizLanding() {
+        const title = document.body?.innerText || '';
+        const start = [...document.querySelectorAll('button, [role="button"]')].find(
+            el => isVisible(el) && /^start$/i.test((el.innerText || '').trim())
+        );
+        const landing = Boolean(start && /check your understanding|unlimited attempts|questions.*required to pass/i.test(title));
+        if (!landing) { quizNoticeShown = false; return; }
+        if (quizNoticeShown) return;
+        quizNoticeShown = true;
+        uiShow();
+        uiUpdate('Quiz detected. Click Start on the course page when ready.', 'info');
+    }
+    let quizDetectionTimer;
+    const quizObserver = new MutationObserver(() => {
+        clearTimeout(quizDetectionTimer);
+        quizDetectionTimer = setTimeout(detectQuizLanding, 250);
+    });
+    if (document.body) {
+        quizObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
+        detectQuizLanding();
+    }
+
     console.log(`[AutoNetAcad] Content script v1.0.0 loaded (${IS_TOP ? 'top' : 'frame'}).`);
 })();
