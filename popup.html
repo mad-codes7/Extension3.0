@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auto NetAcad</title>
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            width: 320px;
+            background-color: #0b1120;
+            color: #f1f5f9;
+            margin: 0;
+        }
+
+        .container {
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        /* Header */
+        header { text-align: center; }
+        header h1 { font-size: 1.25rem; font-weight: 700; color: #f8fafc; margin: 0; }
+        header p  { font-size: 0.85rem; color: #94a3b8; margin-top: 4px; margin-bottom: 0; }
+
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* Action buttons */
+        .button {
+            width: 100%;
+            background: linear-gradient(135deg, #0284c7, #06b6d4);
+            color: #ffffff;
+            font-weight: 600;
+            padding: 12px 16px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+        }
+        .button:hover { filter: brightness(1.08); transform: translateY(-2px); }
+        .button:active { transform: translateY(0); }
+
+        /* Separator */
+        .separator {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            color: #64748b;
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            margin: 4px 0;
+        }
+        .separator::before,
+        .separator::after { content: ''; flex-grow: 1; border-bottom: 1px solid #1e293b; }
+
+        /* Setting row */
+        .setting-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: #131c31;
+            padding: 13px 15px;
+            border-radius: 8px;
+            border: 1px solid #24324f;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+        }
+        .setting-item-text .title { font-weight: 600; font-size: 0.875rem; color: #f1f5f9; }
+        .setting-item-text .sub   { font-size: 0.74rem; color: #94a3b8; margin-top: 2px; }
+
+        /* Segmented Provider Toggle */
+        .provider-segmented {
+            display: inline-flex;
+            background-color: #0b1120;
+            border: 1px solid #24324f;
+            border-radius: 999px;
+            padding: 3px;
+            gap: 2px;
+            flex-shrink: 0;
+        }
+        .provider-btn {
+            border: none;
+            background: transparent;
+            color: #94a3b8;
+            font-family: inherit;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 5px 11px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .provider-btn.active.gemini {
+            background: #4c1d95;
+            color: #ede9fe;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+        }
+        .provider-btn.active.groq {
+            background: #92400e;
+            color: #fef3c7;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+        }
+
+        /* Toggle Switch */
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 26px;
+            flex-shrink: 0;
+        }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background-color: #334155;
+            transition: .3s;
+            border-radius: 26px;
+            border: 1px solid #475569;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px; width: 18px;
+            left: 3px; bottom: 3px;
+            background-color: #f8fafc;
+            transition: .3s;
+            border-radius: 50%;
+        }
+        input:checked + .slider        { background-color: #06b6d4; border-color: #22d3ee; }
+        input:checked + .slider:before { transform: translateX(24px); }
+
+        /* Delay input */
+        input[type="number"] {
+            width: 64px;
+            padding: 6px 8px;
+            border: 1px solid #24324f;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 0.875rem;
+            background-color: #0b1120;
+            color: #f1f5f9;
+            text-align: center;
+            box-sizing: border-box;
+        }
+
+        /* API key / settings panels */
+        .settings-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background-color: #131c31;
+            padding: 13px 15px;
+            border-radius: 8px;
+            border: 1px solid #24324f;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            max-height: 240px;
+            transition: max-height 0.3s ease, opacity 0.3s ease, padding 0.3s ease;
+        }
+        .settings-panel.hidden {
+            max-height: 0;
+            opacity: 0;
+            padding-top: 0;
+            padding-bottom: 0;
+            border-color: transparent;
+            box-shadow: none;
+            pointer-events: none;
+        }
+        .settings-panel .panel-label {
+            font-weight: 600;
+            font-size: 0.78rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        input[type="password"], select {
+            padding: 8px 12px;
+            border: 1px solid #24324f;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 0.85rem;
+            background-color: #0b1120;
+            width: 100%;
+            box-sizing: border-box;
+            color: #f1f5f9;
+        }
+        input[type="password"]::placeholder { color: #64748b; }
+        input[type="password"]:focus, input[type="number"]:focus, select:focus {
+            outline: none;
+            border-color: #22d3ee;
+            box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.18);
+        }
+
+        .key-status {
+            font-size: 0.72rem;
+            color: #94a3b8;
+            margin: 0;
+        }
+
+        /* Save button */
+        #save {
+            background-color: #1e293b;
+            color: #f8fafc;
+            font-weight: 600;
+            padding: 10px 16px;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+            width: 100%;
+        }
+        #save:hover  { background-color: #273549; border-color: #22d3ee; }
+        #save.saved  { background-color: #16a34a; border-color: #22c55e; }
+
+        /* Footer */
+        footer { text-align: center; padding-top: 2px; font-size: 0.72rem; color: #64748b; }
+        footer p { margin: 2px 0; }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <header>
+            <h1>Auto NetAcad</h1>
+            <p>Your smart NetAcad assistant</p>
+        </header>
+
+        <div class="main-content">
+
+            <!-- Action buttons -->
+            <div>
+                <button class="button" id="autoRead">Auto-Advance Readings 📖</button>
+                <button style="margin-top:10px;" class="button" id="solveQuiz">Solve Quiz ✨</button>
+            </div>
+
+            <div class="separator">SETTINGS</div>
+
+            <!-- Toggle: Auto-submit quizzes -->
+            <div class="setting-item">
+                <div class="setting-item-text">
+                    <span class="title">Auto-submit quizzes</span>
+                    <div class="sub">Off by default so you can review</div>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="autoSubmit">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <!-- Reading delay -->
+            <div class="setting-item">
+                <div class="setting-item-text">
+                    <span class="title">Reading delay (sec)</span>
+                    <div class="sub">Wait time per page</div>
+                </div>
+                <input type="number" id="readingDelay" min="0.5" max="30" step="0.5" value="7">
+            </div>
+
+            <!-- Toggle: Provider (Gemini / Groq) -->
+            <div class="setting-item">
+                <div class="setting-item-text">
+                    <span class="title">AI Provider</span>
+                    <div class="sub">Choose quiz solver</div>
+                </div>
+                <div class="provider-segmented" role="group" aria-label="AI Provider">
+                    <button type="button" class="provider-btn gemini active" id="btn-provider-gemini">✦ Gemini</button>
+                    <button type="button" class="provider-btn groq" id="btn-provider-groq">⚡ Groq</button>
+                </div>
+            </div>
+
+            <!-- Gemini Settings -->
+            <div class="settings-panel" id="panel-gemini">
+                <span class="panel-label">✦ Gemini Settings</span>
+                <input type="password" id="key" placeholder="Gemini API key">
+                <select id="model-select">
+                    <option value="gemini-4-hydrogen">Gemini 4 Hydrogen</option>
+                    <option value="gemini-4-neon">Gemini 4 Neon</option>
+                    <option value="gemini-4-carbon">Gemini 4 Carbon</option>
+                    <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite</option>
+                </select>
+                <p id="key-status" class="key-status">Required for auto-solving quizzes.</p>
+            </div>
+
+            <!-- Groq Settings -->
+            <div class="settings-panel hidden" id="panel-groq">
+                <span class="panel-label">⚡ Groq Settings</span>
+                <input type="password" id="groq-key" placeholder="Groq API key">
+                <select id="groq-model-select">
+                    <option value="openai/gpt-oss-120b">GPT-OSS 120B</option>
+                    <option value="openai/gpt-oss-20b">GPT-OSS 20B</option>
+                    <option value="llama-3.3-70b-versatile">Llama 3.3 70B Versatile</option>
+                    <option value="llama-3.1-8b-instant">Llama 3.1 8B Instant</option>
+                </select>
+                <p id="groq-key-status" class="key-status">Free key at console.groq.com</p>
+            </div>
+
+            <!-- Save -->
+            <button id="save">Save Settings</button>
+
+        </div>
+
+        <footer>
+            <p>&copy; 2026 Auto NetAcad</p>
+        </footer>
+
+    </div>
+    <script src="popup.js" defer></script>
+</body>
+
+</html>
